@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selamat Tahun Baru 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--gold:#d9b46a;--gold2:#f6e2a8;--ivory:#fbf5ea;--glass:rgba(10,14,36,.42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#060a1e;color:var(--ivory);font:300 16px/1.65 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+.zh{font-family:"Ma Shan Zheng","KaiTi","STKaiti",serif;font-weight:400}
+.foil{background:linear-gradient(110deg,#a98140 0%,#f6e2a8 22%,#d0a858 40%,#fff6d6 55%,#c0964a 72%,#f6e2a8 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#scene,#ui{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#scene{z-index:0}#ui{z-index:5}
+.wrap{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 28px;gap:14px;transition:opacity .6s}
+.bar{margin-top:auto;width:min(460px,100%);display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.dots{display:flex;gap:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(246,226,168,.3);transition:all .4s}
+.dots i.on{background:var(--gold2);width:22px;border-radius:4px}
+.ghost{background:rgba(10,14,36,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(217,180,106,.5);border-radius:999px;min-height:40px;padding:0 14px;color:var(--gold2);cursor:pointer;font-size:13.5px}
+.ghost.hid{visibility:hidden}
+body.view .wrap{opacity:0;pointer-events:none}
+#viewOff{position:fixed;z-index:6;right:14px;bottom:14px;display:none}
+body.view #viewOff{display:block}
+</style>
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="ui" aria-hidden="true"></canvas>
+<button class="ghost" id="viewOff">Tampilkan kartu · 显示贺卡</button>
+<div class="wrap">
+  <div class="bar">
+    <button class="ghost hid" id="back">‹ Kembali · 返回</button>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <button class="ghost" id="viewOn">Pemandangan · 看风景</button>
+  </div>
+
+<style>
+.stage{margin-bottom:auto;position:relative;width:min(460px,100%);display:grid;perspective:1400px}
+.page:not(.on){position:absolute;top:0;left:0;right:0}
+.page{grid-area:1/1;border-radius:20px;padding:34px 26px 30px;opacity:0;visibility:hidden;transform:translateY(24px) rotateX(-6deg);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1),visibility 0s .8s;display:flex;flex-direction:column;position:relative;background:var(--glass);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(246,226,168,.32);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.page::before{content:"";position:absolute;inset:10px;border:1px solid rgba(217,180,106,.28);border-radius:14px;pointer-events:none}
+.page.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease .15s,transform .8s cubic-bezier(.2,.8,.2,1) .15s,visibility 0s}
+.page.out{opacity:0;transform:translateY(-20px) rotateY(-28deg) scale(.96);transform-origin:left center}
+.kicker{font:500 13px/1.3 Jost,sans-serif;color:var(--gold);margin-bottom:10px}
+.page h2{font-size:clamp(32px,8vw,42px);color:var(--ivory)}
+.page .zh.t{font-size:30px;margin:6px 0 18px}
+.page p{margin:0 0 14px;font-size:16.5px;font-weight:400;color:rgba(251,245,234,.94)}
+.page p.cn{font-size:17px;line-height:1.85}
+.orn{display:flex;align-items:center;gap:10px;color:var(--gold);margin:6px 0 16px}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.cta{margin-top:auto;padding-top:10px;display:flex;justify-content:center}
+.btn{min-height:48px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;font-weight:500;color:#3a2410;background:linear-gradient(135deg,#f6e2a8,#c99f52);box-shadow:0 10px 26px rgba(0,0,0,.3);transition:transform .2s,opacity .5s}
+.btn:hover{transform:translateY(-2px)}
+.btn[disabled]{opacity:.3;cursor:default;transform:none}
+.hint{text-align:center;font-size:14px;color:rgba(251,245,234,.75);margin:0}
+</style>
+  <div class="stage" id="stage">
+
+<style>
+.cover{text-align:center;align-items:center;justify-content:center;min-height:560px}
+.cover .co{font:500 12.5px/1.4 Jost,sans-serif;color:var(--gold);letter-spacing:.08em}
+.cover .yr{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(90px,28vw,130px);line-height:.9;margin:14px 0 2px}
+.cover h1{font-size:clamp(28px,7vw,36px);font-weight:500;font-style:italic}
+.cover .zh.m{font-size:40px;margin-top:6px}
+.cdl{margin:22px 0 8px;font-size:13.5px;color:var(--gold2)}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:340px}
+.cd div{border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(246,226,168,.25);padding:8px 4px 6px}
+.cd b{display:block;font:700 34px/1 "Cormorant Garamond",serif;color:var(--gold2);font-variant-numeric:tabular-nums}
+.cd span{font-size:12px;color:rgba(251,245,234,.75)}
+.seal{margin-top:26px;width:88px;height:88px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:42px;color:#6b0f18;background:radial-gradient(circle at 35% 30%,#fff4cf,#d9b46a 55%,#9a7535);box-shadow:0 0 0 8px rgba(217,180,106,.15),0 12px 30px rgba(0,0,0,.4);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(217,180,106,.05),0 12px 30px rgba(0,0,0,.4)}}
+.cover small{display:block;margin-top:12px;color:var(--gold2);font-size:14px}
+.to{margin-top:10px;color:var(--gold2);font-size:15px;min-height:1.5em}
+</style>
+    <section class="page cover on" aria-label="Sampul">
+      <div class="co">VEEWATCH</div>
+      <div class="yr foil">2027</div>
+      <h1>Selamat Tahun Baru</h1>
+      <div class="zh m foil">新年快乐</div>
+      <div class="to" id="toLine"></div>
+      <div class="cdl" data-cdl>Menuju tahun baru · 距离 2027 还有</div>
+      <div class="cd" data-cd>
+        <div><b data-u="d">0</b><span>Hari · 天</span></div>
+        <div><b data-u="h">00</b><span>Jam · 时</span></div>
+        <div><b data-u="m">00</b><span>Menit · 分</span></div>
+        <div><b data-u="s">00</b><span>Detik · 秒</span></div>
+      </div>
+      <button class="seal zh" id="openBtn" aria-label="Buka kartu / 打开贺卡">福</button>
+      <small>Sentuh untuk membuka · 点击打开</small>
+    </section>
+
+    <section class="page" aria-label="Terima kasih">
+      <div class="kicker">Halaman 1 · 第一页</div>
+      <h2 id="greet">Halo, Tim!</h2>
+      <div class="zh t foil" id="greetZh">亲爱的大家</div>
+      <p>Terima kasih untuk setiap live, setiap video, dan setiap pesanan yang kita kerjakan bersama sepanjang 2026. Semua pencapaian tahun ini adalah hasil kerja keras dan ketulusan kalian.</p>
+      <div class="orn">✦</div>
+      <p class="cn">感谢 2026 年里我们一起完成的每一场直播、每一条视频、每一笔订单。这一年的每一点成绩，都离不开大家的努力和用心。</p>
+      <div class="cta"><button class="btn next">Lanjut · 继续 ›</button></div>
+    </section>
+
+<style>
+.tcards{display:grid;gap:10px;margin:2px 0 14px}
+.tc{border:0;padding:0;background:none;cursor:pointer;perspective:900px;text-align:left}
+.tc .in{position:relative;display:grid;width:100%;height:100%;min-height:96px;transition:transform .8s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+.tc.open .in{transform:rotateX(180deg)}
+.tc .f,.tc .b{grid-area:1/1;position:relative;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;padding:12px 16px}
+.tc .f{background:linear-gradient(120deg,rgba(246,226,168,.22),rgba(246,226,168,.06));border:1px solid rgba(246,226,168,.4);flex-direction:row;align-items:center;gap:14px}
+.tc .f b{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff4cf,#d9b46a 60%,#9a7535);color:#5a0d15;font:400 26px "Ma Shan Zheng",serif}
+.tc .f strong{display:block;font:600 22px/1.15 "Cormorant Garamond",serif;color:var(--ivory)}
+.tc .f small{color:var(--gold2);font-size:13px}
+.tc .b{transform:rotateX(180deg);background:rgba(251,245,234,.96);color:#2b1a14;font-size:13.5px;line-height:1.45}
+.tc .b span{display:block;color:#6e5446;margin-top:4px}
+</style>
+    <section class="page" aria-label="Terima kasih untuk setiap peran">
+      <div class="kicker">Halaman 2 · 第二页</div>
+      <h2>Terima Kasih, Setiap Peran</h2>
+      <div class="zh t foil">谢谢每一个岗位的你</div>
+      <p class="hint" style="margin-bottom:8px">Ketuk semua kartu · 点开全部感谢卡</p>
+      <div class="tcards" id="tcards"></div>
+      <div class="cta"><button class="btn next" id="tcNext" disabled>Lanjut · 继续 ›</button></div>
+    </section>
+
+<style>
+.scr{position:relative;border-radius:14px;overflow:hidden;margin:4px 0 14px;background:rgba(251,245,234,.96);color:#2b1a14;padding:18px 18px 6px}
+.scr p{color:#2b1a14!important;font-size:15.5px!important}
+.scr p.cn{color:#3b2a22!important}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .8s}
+.scr.done canvas{opacity:0;pointer-events:none}
+</style>
+    <section class="page" aria-label="Terima kasih atas kebersamaan">
+      <div class="kicker">Halaman 3 · 第三页</div>
+      <h2>Terima Kasih Sudah Bersama</h2>
+      <div class="zh t foil">感谢一路同行</div>
+      <p class="hint" style="margin-bottom:8px">Gosok lapisan emas untuk membaca · 刮开金色涂层看看</p>
+      <div class="scr" id="scr">
+        <p>Terima kasih sudah saling membantu, saling mengingatkan, dan tetap tersenyum di hari-hari yang sibuk. Tim ini bisa sampai di sini karena kalian ada di dalamnya.</p>
+        <p class="cn">谢谢大家互相帮忙、互相提醒，在最忙的日子里也还能笑着一起扛。我们这个团队能走到今天，是因为有你们在。</p>
+        <canvas id="scrc" aria-label="Lapisan emas / 金色涂层"></canvas>
+      </div>
+      <div class="cta"><button class="btn next" id="scrNext" disabled>Lanjut · 继续 ›</button></div>
+    </section>
+
+<style>
+.packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 14px}
+.pk{aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;perspective:800px}
+.pk .in{position:relative;display:block;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+.pk.open .in{transform:rotateY(180deg)}
+.pk .f,.pk .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center}
+.pk .f{background:linear-gradient(170deg,#c4202b,#7c121c);box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 0 0 1px rgba(246,226,168,.4)}
+.pk .f::before{content:"";position:absolute;left:0;right:0;top:0;height:38%;background:linear-gradient(180deg,#d22a36,#9a1822);border-radius:12px 12px 50% 50%/12px 12px 30% 30%}
+.pk .f b{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff4cf,#d9b46a 60%,#9a7535);color:#6b0f18;font:400 26px "Ma Shan Zheng",serif;margin-top:6%}
+.pk .f span{position:relative;margin-top:12px;color:var(--gold2);font-size:12.5px}
+.pk .b{transform:rotateY(180deg);background:rgba(251,245,234,.96);box-shadow:inset 0 0 0 1px #e3cc96;color:#2b1a14}
+.pk .b .zh{font-size:24px;color:#8a1520;line-height:1.2}
+.pk .b p{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:#5e4638}
+</style>
+    <section class="page" aria-label="Doa dan harapan">
+      <div class="kicker">Halaman 4 · 第四页</div>
+      <h2>Doa &amp; Harapan</h2>
+      <div class="zh t foil">新年祝福</div>
+      <div class="packs" id="packs"></div>
+      <p class="hint" id="packHint">Buka keempat angpao · 拆开 4 个红包 (0/4)</p>
+      <div class="cta"><button class="btn next" id="packNext" disabled>Lanjut · 继续 ›</button></div>
+    </section>
+
+<style>
+.hold{position:relative;margin:10px auto 6px;width:150px;height:150px;border-radius:50%;border:0;cursor:pointer;background:conic-gradient(#f6e2a8 var(--p,0%),rgba(255,255,255,.14) 0);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 40px rgba(246,226,168,calc(var(--g,0)*.6))}
+.hold span{width:124px;height:124px;border-radius:50%;background:rgba(10,14,36,.75);display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.35;color:var(--gold2);font-weight:500}
+.hold span b{display:block;font:400 36px/1 "Ma Shan Zheng",serif;color:var(--gold2);margin-bottom:4px}
+.msg{display:none}
+.msg.show{display:block;animation:fadeUp .9s ease both}
+.lock.hide{display:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+    <section class="page" aria-label="Semangat">
+      <div class="kicker">Halaman 5 · 第五页</div>
+      <h2>Semangat untuk 2027</h2>
+      <div class="zh t foil">给大家的鼓励</div>
+      <div class="lock" id="lock">
+        <p class="hint" style="margin-bottom:6px">Tahan tombol sampai penuh untuk membuka pesan · 按住按钮，充满能量就能打开</p>
+        <button class="hold" id="hold" aria-label="Tahan untuk membuka / 按住打开"><span><b>力</b>Tahan · 按住</span></button>
+      </div>
+      <div class="msg" id="msg">
+        <p>Tahun baru adalah halaman baru. Jangan ragu mencoba hal baru — setiap ide kalian berharga, dan setiap kesalahan adalah bagian dari proses belajar.</p>
+        <p>Kami percaya dengan kemampuan kalian, dan kami akan selalu ada untuk mendukung. Mari kita tumbuh bersama dan jadikan 2027 tahun terbaik kita!</p>
+        <div class="orn">✦</div>
+        <p class="cn">新的一年是新的一页。不用害怕尝试新的东西——你们的每一个想法都很宝贵，每一次失误也都是成长的一部分。</p>
+        <p class="cn">公司相信大家的能力，也会一直在你们身边支持你们。让我们一起成长，把 2027 变成我们最好的一年！</p>
+      </div>
+      <div class="cta"><button class="btn next" id="holdNext" disabled>Lanjut · 继续 ›</button></div>
+    </section>
+
+<style>
+.lans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.lan{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0;min-height:44px}
+.lan i{position:relative;width:62px;height:76px;border-radius:44% 44% 40% 40%;background:linear-gradient(180deg,#5a1a22,#3a0d14);box-shadow:inset 0 0 0 1px rgba(246,226,168,.3);transition:all .6s}
+.lan i::before,.lan i::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:26px;height:7px;border-radius:3px;background:#b88a3e}
+.lan i::before{top:-4px}.lan i::after{bottom:-4px}
+.lan em{font-style:normal;font-size:12.5px;color:rgba(251,245,234,.7);line-height:1.3;text-align:center}
+.lan.lit i{background:radial-gradient(circle at 50% 45%,#fff2c4,#ff9a4a 45%,#d4302c 80%);box-shadow:0 0 34px rgba(255,170,80,.75),0 0 80px rgba(255,120,60,.35)}
+.lan.lit em{color:var(--gold2)}
+.lan.lit i{animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.ltxt{min-height:96px}
+.ltxt div{display:none;animation:fadeUp .7s ease both}
+.ltxt div.on{display:block}
+.ltxt b{display:block;font:600 22px/1.2 "Cormorant Garamond",serif;color:var(--gold2);margin-bottom:4px}
+</style>
+    <section class="page" aria-label="Tumbuh bersama">
+      <div class="kicker">Halaman 6 · 第六页</div>
+      <h2>Tumbuh Bersama</h2>
+      <div class="zh t foil">一起成长</div>
+      <p class="hint" style="margin-bottom:4px">Nyalakan ketiga lentera · 点亮 3 盏灯笼</p>
+      <div class="lans" id="lans"></div>
+      <div class="ltxt" id="ltxt"></div>
+      <div class="cta"><button class="btn next" id="lanNext" disabled>Lanjut · 继续 ›</button></div>
+    </section>
+
+<style>
+.slide{position:relative;margin:10px 0 18px;height:56px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(246,226,168,.35);overflow:hidden}
+.slide .fill{position:absolute;inset:0 auto 0 0;width:var(--v,0%);background:linear-gradient(90deg,rgba(246,226,168,.15),rgba(246,226,168,.45))}
+.slide .lbl{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--gold2);pointer-events:none}
+.slide input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:grab;touch-action:pan-y}
+.slide .knob{position:absolute;top:4px;left:calc(4px + (100% - 56px) * var(--k,0));width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4cf,#d9b46a 60%,#9a7535);display:grid;place-items:center;color:#5a0d15;font:400 22px "Ma Shan Zheng",serif;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.slide:has(input:focus-visible){outline:2px solid var(--gold2);outline-offset:3px}
+.slide.done{display:none}
+</style>
+    <section class="page" aria-label="Kamu berharga">
+      <div class="kicker">Halaman 7 · 第七页</div>
+      <h2>Kamu Berharga</h2>
+      <div class="zh t foil">你很重要</div>
+      <div class="slide" id="slide"><div class="fill"></div><div class="lbl">Geser untuk membuka › · 向右滑动打开 ›</div><div class="knob">心</div><input type="range" id="slideIn" min="0" max="100" value="0" aria-label="Geser untuk membuka / 滑动打开"></div>
+      <div class="msg" id="msg2">
+        <p>Kerja keras kalian mungkin tidak selalu terlihat, tapi kami melihatnya. Terima kasih sudah selalu bertanggung jawab, bahkan di hari-hari yang melelahkan.</p>
+        <p>Jaga kesehatan, istirahat yang cukup, dan jangan lupa bahagia. Kalian lebih hebat dari yang kalian kira!</p>
+        <div class="orn">✦</div>
+        <p class="cn">你们的付出也许不是每次都被看见，但公司都看在眼里。谢谢大家一直这么负责，哪怕是在很累的日子里。</p>
+        <p class="cn">照顾好身体，好好休息，也别忘了开心。你们比自己想象的更优秀！</p>
+      </div>
+      <div class="cta"><button class="btn next" id="slideNext" disabled>Lanjut · 继续 ›</button></div>
+    </section>
+
+<style>
+.finale{text-align:center;align-items:center}
+.finale .k{font:500 13px Jost,sans-serif;color:var(--gold)}
+.finale h2{font-size:clamp(36px,10vw,50px);margin-top:14px}
+.finale .zh.big{font-size:52px;margin:6px 0 8px}
+.finale .nm{font-size:18px;margin:0 0 4px}
+.sig{margin:14px 0 20px}
+.sig .s{font:400 46px/1 "Great Vibes",cursive;color:var(--gold2)}
+.sig div{font-size:13.5px;color:rgba(251,245,234,.8);margin-top:6px}
+.nameRow{display:flex;gap:8px;width:100%;max-width:330px;flex-wrap:wrap;justify-content:center}
+.nameRow input{flex:1 1 170px;min-height:46px;border-radius:999px;border:1px solid rgba(217,180,106,.6);background:rgba(0,0,0,.22);padding:0 18px;font-size:16px;color:var(--ivory)}
+.nameRow input::placeholder{color:rgba(251,245,234,.6)}
+.links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+</style>
+    <section class="page finale" aria-label="Selamat Tahun Baru">
+      <div class="k">Kartu Tahun Baru · 新年贺卡</div>
+      <h2 class="foil">Selamat Tahun Baru 2027</h2>
+      <div class="zh big foil">新年快乐</div>
+      <p class="nm" id="finalName">Untuk seluruh tim · 致全体伙伴</p>
+      <div class="cdl" data-cdl>Menuju tahun baru · 距离 2027 还有</div>
+      <div class="cd" data-cd>
+        <div><b data-u="d">0</b><span>Hari · 天</span></div>
+        <div><b data-u="h">00</b><span>Jam · 时</span></div>
+        <div><b data-u="m">00</b><span>Menit · 分</span></div>
+        <div><b data-u="s">00</b><span>Detik · 秒</span></div>
+      </div>
+      <div class="sig">
+        <div style="font-size:13px;color:var(--gold);margin-bottom:6px">Salam hangat · 敬上</div>
+        <div class="s">Veewatch</div>
+      </div>
+      <form class="nameRow" id="nameForm">
+        <input id="who" name="who" maxlength="30" autocomplete="off" placeholder="Tulis namamu · 写下你的名字" aria-label="Nama / 名字">
+        <button class="btn" type="submit" style="min-height:46px;padding:0 20px">OK</button>
+      </form>
+      <p class="hint" style="margin-top:10px;font-size:13px">Namamu akan ikut membentuk hati tim di halaman berikutnya · 你的名字会和大家一起拼成一颗爱心</p>
+      <div class="links">
+        <button class="ghost" type="button" id="fw">Kembang api · 再放烟花</button>
+        <button class="ghost next" type="button">Lihat hati tim · 看团队爱心 ›</button>
+      </div>
+    </section>
+
+<style>
+.heartbox{position:relative;width:100%;aspect-ratio:1/.92;margin:6px 0 8px}
+.heartbox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.heartbox .hp{fill:url(#hg);stroke:rgba(246,226,168,.55);stroke-width:.6;filter:drop-shadow(0 0 14px rgba(255,120,140,.55));animation:beat 2.6s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.04)}24%{transform:scale(.99)}36%{transform:scale(1.03)}}
+.heartbox span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:var(--gold2);font-weight:400;opacity:0;animation:hin .9s ease forwards;text-shadow:0 0 8px rgba(0,0,0,.6)}
+.heartbox span.me{color:#fff;font-weight:500;text-shadow:0 0 10px rgba(246,226,168,.95)}
+@keyframes hin{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.cnt{display:flex;align-items:baseline;justify-content:center;gap:10px}
+.cnt b{font:700 48px/1 "Cormorant Garamond",serif}
+.cnt span{font-size:15px;color:rgba(251,245,234,.85)}
+.heartpage{text-align:center;align-items:center}
+</style>
+    <section class="page heartpage" aria-label="Hati tim">
+      <div class="kicker">Halaman terakhir · 最后一页</div>
+      <h2>Hati Tim Kita</h2>
+      <div class="zh t foil">我们的心在一起</div>
+      <div class="heartbox" id="heartbox">
+        <svg viewBox="0 0 100 92" aria-hidden="true"><defs><radialGradient id="hg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="rgba(255,120,140,.42)"/><stop offset="1" stop-color="rgba(163,22,31,.12)"/></radialGradient></defs><path class="hp" id="hpath"/></svg>
+      </div>
+      <div class="cnt"><b class="foil" id="cnt">0</b><span>nama · 位伙伴</span></div>
+      <p class="hint" id="hnote" style="margin-top:8px"></p>
+      <div class="links">
+        <button class="ghost" type="button" id="fw2">Kembang api · 再放烟花</button>
+        <button class="ghost" type="button" id="restart">Dari awal · 重新开始</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+#big{position:fixed;inset:0;z-index:7;display:none;place-items:center;pointer-events:none;text-align:center}
+#big.on{display:grid}
+#big b{font:700 clamp(140px,40vw,280px)/1 "Cormorant Garamond",serif;animation:pop 1s ease both}
+#big small{display:block;font-size:20px;color:var(--gold2)}
+@keyframes pop{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(1);opacity:.85}}
+</style>
+<div id="big" aria-live="assertive"><div><b class="foil" id="bigN"></b><small id="bigS"></small></div></div>
+
+<script>
+{
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rand=Math.random,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=(c,a=1)=>'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+a+')',clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ---------- landscape scene ---------- */
+const cv=document.getElementById('scene'),cx=cv.getContext('2d');
+let W=0,H=0,R=1,hz=0,stars=[],layers=[],ripples=[],flakes=[],rockets=[],sparks=[];
+function ridge(n,rough){const a=new Array(n).fill(0);a[0]=rand();a[n-1]=rand();let step=n-1,d=1;while(step>1){const h=step/2;for(let i=h;i<n;i+=step)a[i]=(a[i-h]+a[i+h])/2+(rand()-.5)*d;d*=rough;step=h}const mn=Math.min(...a),mx=Math.max(...a);return a.map(v=>(v-mn)/(mx-mn))}
+function build(){W=innerWidth;H=innerHeight;R=Math.min(devicePixelRatio||1,1.5);for(const c of[cv,ui]){c.width=W*R;c.height=H*R}cx.setTransform(R,0,0,R,0,0);ux.setTransform(R,0,0,R,0,0);hz=H*.66;
+stars=Array.from({length:Math.round(W*H/5000)},()=>({x:rand()*W,y:rand()*hz*.95,r:.3+rand()*1.3,p:rand()*6}));
+const L=[[.16,.30,.62,[24,34,78],[132,160,200],1],[.08,.20,.55,[14,20,50],[84,112,150],1],[.0,.09,2,[6,10,28],[44,74,84],0]];
+layers=L.map(([b,a,sn,cn,cd,snow])=>{const v=ridge(129,.52);const pts=v.map((y,i)=>[i/128*W,hz-(b+a*y)*H]);const sl=hz-(b+a*sn)*H;const sp=v.map((_,i)=>[i/128*W,sl+(rand()-.3)*H*.025]);return{pts,sp,cn,cd,snow}});
+ripples=Array.from({length:70},()=>({x:rand()*W,y:hz+4+(rand()**1.6)*(H-hz),w:10+rand()*50,p:rand()*6}));
+flakes=Array.from({length:60},()=>({x:rand()*W,y:rand()*H,r:.6+rand()*1.8,s:.3+rand()*.7,p:rand()*6}));
+if(still)draw(0)}
+const P=60;let t0=performance.now();
+function launch(x){rockets.push({x:x??W*(.15+rand()*.7),y:hz,vy:-(6+rand()*3),ty:H*(.08+rand()*.3),c:[[255,214,120],[255,140,120],[160,220,255],[255,255,255],[200,150,255],[140,255,190]][rand()*6|0]})}
+function explode(r){const n=90;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=1.2+rand()*3.6;sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:r.c})}}
+function path(pts){cx.beginPath();cx.moveTo(0,H);for(const p of pts)cx.lineTo(p[0],p[1]);cx.lineTo(W,H);cx.closePath()}
+function draw(now){
+const th=still?-Math.PI/2+.4:((now-t0)/1000/P)*Math.PI*2-Math.PI/2+.4;
+const sh=Math.sin(th),d=clamp((sh+.12)/.42,0,1),tw=clamp(1-Math.abs(sh)/.35,0,1);
+const top=mix([4,7,26],[52,132,212],d),hzc=mix(mix([24,32,76],[196,228,250],d),[255,150,110],tw*.65);
+let g=cx.createLinearGradient(0,0,0,hz);g.addColorStop(0,rgb(top));g.addColorStop(.7,rgb(mix(top,hzc,.6)));g.addColorStop(1,rgb(hzc));cx.fillStyle=g;cx.fillRect(0,0,W,hz+2);
+const na=(1-d)**2;
+if(na>.02){cx.fillStyle='#fff';for(const s of stars){cx.globalAlpha=na*(.55+.45*Math.sin(s.p+now*.0018));cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()}cx.globalAlpha=1;
+const aa=(1-d)**3;cx.globalCompositeOperation='lighter';
+for(let k=0;k<3;k++){const ag=cx.createLinearGradient(0,hz*.05,0,hz*.7);ag.addColorStop(0,'rgba(120,80,255,0)');ag.addColorStop(.35,'rgba(150,90,255,'+aa*.18+')');ag.addColorStop(.62,'rgba(70,255,170,'+aa*.42+')');ag.addColorStop(1,'rgba(70,255,170,0)');cx.fillStyle=ag;cx.beginPath();const ys=[];for(let x=0;x<=W+20;x+=20){const y=hz*(.38+k*.07)+Math.sin(x*.0035+now*.00025*(k+1)+k*2)*hz*.09+Math.sin(x*.011+now*.0006)*hz*.025;ys.push([x,y])}cx.moveTo(0,ys[0][1]);for(const [x,y] of ys)cx.lineTo(x,y-hz*(.22+.05*k)*(.8+.2*Math.sin(x*.02+now*.001)));for(let i=ys.length-1;i>=0;i--)cx.lineTo(ys[i][0],ys[i][1]);cx.closePath();cx.fill()}
+cx.globalCompositeOperation='source-over'}
+const sx=W*(.5-.42*Math.cos(th)),sy=hz-sh*hz*.85,mx=W*(.5+.42*Math.cos(th)),my=hz+sh*hz*.85;
+if(sh>-.15){const sc=mix([255,170,90],[255,250,225],clamp(sh*2,0,1));g=cx.createRadialGradient(sx,sy,0,sx,sy,90);g.addColorStop(0,rgb(sc,.9));g.addColorStop(.2,rgb(sc,.5));g.addColorStop(1,rgb(sc,0));cx.fillStyle=g;cx.fillRect(sx-90,sy-90,180,180);cx.fillStyle=rgb(sc);cx.beginPath();cx.arc(sx,sy,20,0,7);cx.fill()}
+if(-sh>-.15){g=cx.createRadialGradient(mx,my,0,mx,my,70);g.addColorStop(0,'rgba(240,238,225,.5)');g.addColorStop(1,'rgba(240,238,225,0)');cx.fillStyle=g;cx.fillRect(mx-70,my-70,140,140);cx.fillStyle='#f3f0e2';cx.beginPath();cx.arc(mx,my,15,0,7);cx.fill();cx.fillStyle=rgb(top,.9);cx.beginPath();cx.arc(mx+6,my-4,13,0,7);cx.fill()}
+cx.globalCompositeOperation='lighter';
+for(const r of rockets){r.y+=r.vy;r.vy+=.07;cx.fillStyle=rgb(r.c,.9);cx.fillRect(r.x-1,r.y,2,10);if(r.vy>-1.2||r.y<r.ty){explode(r);r.dead=1}}
+rockets=rockets.filter(r=>!r.dead);
+cx.lineWidth=1.8;for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.04;s.vx*=.982;s.vy*=.982;s.l-=.012;cx.strokeStyle=rgb(s.c,Math.max(s.l,0));cx.beginPath();cx.moveTo(s.x-s.vx*3,s.y-s.vy*3);cx.lineTo(s.x,s.y);cx.stroke()}
+sparks=sparks.filter(s=>s.l>0);cx.globalCompositeOperation='source-over';
+for(const l of layers){const c=mix(mix(l.cn,l.cd,d),[255,160,120],tw*.12);path(l.pts);g=cx.createLinearGradient(0,hz-H*.4,0,hz);g.addColorStop(0,rgb(mix(c,[255,255,255],.08)));g.addColorStop(1,rgb(mix(c,[0,0,0],.15)));cx.fillStyle=g;cx.fill();
+if(l.snow){cx.save();path(l.pts);cx.clip();cx.beginPath();cx.moveTo(0,0);for(const p of l.sp)cx.lineTo(p[0],p[1]);cx.lineTo(W,0);cx.closePath();const sn=mix([150,165,210],[255,255,255],d);g=cx.createLinearGradient(0,hz-H*.45,0,l.sp[64][1]);g.addColorStop(0,rgb(sn));g.addColorStop(1,rgb(mix(sn,c,.5)));cx.fillStyle=g;cx.fill();cx.restore()}}
+cx.save();cx.globalAlpha=.6;cx.setTransform(R,0,0,-R,0,2*hz*R);cx.drawImage(cv,0,0,W*R,hz*R,0,0,W,hz);cx.restore();
+const wc=mix([3,8,26],[26,74,112],d);g=cx.createLinearGradient(0,hz,0,H);g.addColorStop(0,rgb(wc,.25));g.addColorStop(1,rgb(wc,.75));cx.fillStyle=g;cx.fillRect(0,hz,W,H-hz);
+cx.fillStyle='rgba(255,255,255,'+(.06+.08*d)+')';for(const r of ripples){const x=(r.x+Math.sin(now*.0006+r.p)*12+W)%W;cx.fillRect(x,r.y,r.w*(.6+.4*Math.sin(now*.001+r.p)),1)}
+const gx=sh>0?sx:mx,ga=sh>0?.35*clamp(sh*3,0,1):.25*clamp(-sh*3,0,1);if(ga>0){cx.fillStyle=sh>0?'rgba(255,220,160,'+ga+')':'rgba(230,235,255,'+ga+')';for(let y=hz+3;y<H;y+=5){const w=8+(y-hz)*.25*(.6+.4*Math.sin(y*.3+now*.004));cx.fillRect(gx-w/2,y,w,1.5)}}
+cx.fillStyle='rgba(255,255,255,.75)';for(const f of flakes){f.y+=f.s;f.x+=Math.sin(now*.001+f.p)*.3;if(f.y>H){f.y=-4;f.x=rand()*W}cx.globalAlpha=.35+.3*(1-d);cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}cx.globalAlpha=1;
+if(!still&&d<.35&&rand()<.014)launch()}
+
+/* ---------- UI sparkles overlay ---------- */
+const ui=document.getElementById('ui'),ux=ui.getContext('2d');let gl=[];
+function glitter(x,y,n){if(still)return;for(let i=0;i<n;i++){const a=rand()*Math.PI*2,s=1+rand()*4;gl.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:['#f6e2a8','#d9b46a','#fff6d6','#ffffff'][rand()*4|0],r:1+rand()*1.8})}}
+function loop(now){draw(now);ux.clearRect(0,0,W,H);gl=gl.filter(p=>p.l>0);for(const p of gl){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.98;p.l-=.016;ux.globalAlpha=Math.max(p.l,0);ux.fillStyle=p.c;ux.beginPath();ux.arc(p.x,p.y,p.r,0,7);ux.fill()}ux.globalAlpha=1;requestAnimationFrame(loop)}
+build();addEventListener('resize',build);
+if(!still)requestAnimationFrame(loop);
+function show(n=10){if(still)return;for(let k=0;k<n;k++)setTimeout(()=>launch(),k*260)}
+
+/* ---------- pages ---------- */
+const pages=[...document.querySelectorAll('.page')],dots=document.getElementById('dots'),back=document.getElementById('back');
+const FIN=pages.findIndex(p=>p.classList.contains('finale'));let cur=0;dots.innerHTML=pages.map(()=>'<i></i>').join('');const di=[...dots.children];di[0].classList.add('on');
+function go(n){if(n===cur||n<0||n>=pages.length)return;const old=pages[cur];old.classList.remove('on');if(n>cur){old.classList.add('out');setTimeout(()=>old.classList.remove('out'),900)}cur=n;pages[n].classList.add('on');di.forEach((x,i)=>x.classList.toggle('on',i===n));back.classList.toggle('hid',n===0);if(pages[n].contains(document.getElementById('scr')))requestAnimationFrame(()=>paintScr());if(n>=FIN)setTimeout(()=>show(12),400);scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.next').forEach(b=>b.addEventListener('click',()=>go(cur+1)));
+back.addEventListener('click',()=>go(cur-1));
+document.getElementById('restart').addEventListener('click',()=>go(0));
+document.getElementById('viewOn').addEventListener('click',()=>{document.body.classList.add('view');show(6)});
+document.getElementById('viewOff').addEventListener('click',()=>document.body.classList.remove('view'));
+document.getElementById('openBtn').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();glitter(r.left+r.width/2,r.top+r.height/2,90);go(1)});
+
+const wishes=[['身体健康','Sehat selalu, untuk diri sendiri dan keluarga · 身体健康，家人平安'],['财源广进','Rezeki lancar dan berlimpah · 收入步步高'],['开心快乐','Hati bahagia, hari-hari penuh senyum · 每天都开开心心'],['心想事成','Semua impian satu per satu terwujud · 心中所愿，一一实现']];
+const packs=document.getElementById('packs'),hint=document.getElementById('packHint'),pn=document.getElementById('packNext');
+packs.innerHTML=wishes.map((w,i)=>'<button class="pk" aria-label="Angpao '+(i+1)+'"><span class="in"><span class="f"><b>福</b><span>Buka · 拆开</span></span><span class="b"><span class="zh">'+w[0]+'</span><p>'+w[1]+'</p></span></span></button>').join('');
+let opened=0;
+packs.addEventListener('click',e=>{const b=e.target.closest('.pk');if(!b||b.classList.contains('open'))return;b.classList.add('open');opened++;const r=b.getBoundingClientRect();glitter(r.left+r.width/2,r.top+r.height/2,40);hint.textContent='Buka keempat angpao · 拆开 4 个红包 ('+opened+'/4)';if(opened===4){pn.disabled=false;hint.textContent='Semua doa sudah terbuka ✦ 祝福全部收到'}});
+
+const hold=document.getElementById('hold'),lock=document.getElementById('lock'),msg=document.getElementById('msg'),hn=document.getElementById('holdNext');
+let p=0,tm=0,done=false;
+function setP(){hold.style.setProperty('--p',p+'%');hold.style.setProperty('--g',p/100)}
+function step(){p=Math.min(p+(still?6:2.2),100);setP();if(p>=100){finish();return}tm=requestAnimationFrame(step)}
+function start(e){if(done)return;e.preventDefault();cancelAnimationFrame(tm);tm=requestAnimationFrame(step)}
+function stop(){if(done)return;cancelAnimationFrame(tm);const down=()=>{p=Math.max(p-4,0);setP();if(p>0&&!done)tm=requestAnimationFrame(down)};tm=requestAnimationFrame(down)}
+function finish(){done=true;cancelAnimationFrame(tm);const r=hold.getBoundingClientRect();glitter(r.left+r.width/2,r.top+r.height/2,110);setTimeout(()=>{lock.classList.add('hide');msg.classList.add('show');hn.disabled=false},still?0:350)}
+hold.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(x=>hold.addEventListener(x,stop));
+hold.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)start(e)});
+hold.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')stop()});
+hold.addEventListener('contextmenu',e=>e.preventDefault());
+
+
+/* ---------- thank-you cards ---------- */
+const tcs=[['播','Tim Live','致主播团队','Terima kasih sudah menemani pembeli berjam-jam dengan suara dan senyum terbaik.','谢谢你们用最好的状态，陪伴观众一场又一场。'],
+['剪','Tim Video','致剪辑团队','Terima kasih untuk setiap ide dan setiap detik yang kalian edit dengan teliti.','谢谢你们认真打磨每一个创意、每一秒画面。'],
+['客','Tim Customer Service','致客服团队','Terima kasih sudah sabar menjawab setiap pertanyaan dan menjaga kepercayaan pelanggan.','谢谢你们耐心回复每一个问题，守住了每一位顾客的信任。'],
+['敬','Untuk Pimpinan','致老板','Setiap pencapaian kami tahun ini tidak lepas dari arahan dan bimbingan Bapak/Ibu. Terima kasih atas kepercayaan dan dukungannya — kami siap melangkah lebih jauh di 2027.','我们这一年的每一份成果，都离不开您的引领和指导。感谢您的信任与支持，2027 年我们会继续努力，走得更远。'],
+['运','Tim Operasional','致运营团队','Terima kasih sudah menjaga toko, stok, dan pesanan tetap berjalan lancar setiap hari.','谢谢你们每天把店铺、库存和订单打理得井井有条。']];
+const tcEl=document.getElementById('tcards'),tcN=document.getElementById('tcNext');
+tcEl.innerHTML=tcs.map(c=>'<button class="tc"><span class="in"><span class="f"><b>'+c[0]+'</b><span><strong>'+c[1]+'</strong><small>'+c[2]+' · Ketuk · 点开</small></span></span><span class="b">'+c[3]+'<span>'+c[4]+'</span></span></span></button>').join('');
+let tco=0;tcEl.addEventListener('click',e=>{const b=e.target.closest('.tc');if(!b||b.classList.contains('open'))return;b.classList.add('open');tco++;const r=b.getBoundingClientRect();glitter(r.left+r.width/2,r.top+r.height/2,30);if(tco===tcs.length)tcN.disabled=false});
+
+/* ---------- scratch card ---------- */
+const scr=document.getElementById('scr'),sc=document.getElementById('scrc'),sx2=sc.getContext('2d'),scrN=document.getElementById('scrNext');
+let scrDone=false,scrDown=false,scrCount=0;
+function paintScr(){if(scrDone)return;const r=scr.getBoundingClientRect();if(!r.width)return;const dp=Math.min(devicePixelRatio||1,2);sc.width=r.width*dp;sc.height=r.height*dp;sx2.setTransform(dp,0,0,dp,0,0);const g=sx2.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#a98140');g.addColorStop(.3,'#f6e2a8');g.addColorStop(.55,'#c99f52');g.addColorStop(.8,'#fff4cf');g.addColorStop(1,'#b48a3e');sx2.globalCompositeOperation='source-over';sx2.fillStyle=g;sx2.fillRect(0,0,r.width,r.height);sx2.fillStyle='rgba(90,13,21,.75)';sx2.font='500 15px Jost,sans-serif';sx2.textAlign='center';sx2.fillText('Gosok di sini · 在这里刮开',r.width/2,r.height/2+5)}
+function scrAt(e){const r=sc.getBoundingClientRect();sx2.globalCompositeOperation='destination-out';sx2.beginPath();sx2.arc(e.clientX-r.left,e.clientY-r.top,22,0,7);sx2.fill();if(++scrCount%12===0)checkScr()}
+function checkScr(){const d=sx2.getImageData(0,0,sc.width,sc.height).data;let c=0,n=0;for(let i=3;i<d.length;i+=64){n++;if(d[i]<40)c++}if(c/n>.5)revealScr()}
+function revealScr(){if(scrDone)return;scrDone=true;scr.classList.add('done');scrN.disabled=false;const r=scr.getBoundingClientRect();glitter(r.left+r.width/2,r.top+r.height/2,80)}
+sc.addEventListener('pointerdown',e=>{scrDown=true;sc.setPointerCapture?.(e.pointerId);scrAt(e)});
+sc.addEventListener('pointermove',e=>{if(scrDown)scrAt(e)});
+['pointerup','pointercancel'].forEach(x=>sc.addEventListener(x,()=>{scrDown=false;checkScr()}));
+sc.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();revealScr()}});sc.tabIndex=0;
+addEventListener('resize',paintScr);
+
+/* ---------- lanterns ---------- */
+const lw=[['Berani Mencoba','敢于尝试','Ide baru selalu dimulai dari satu langkah kecil. Jangan takut gagal.','每一个新想法，都从一小步开始。不用怕失败。'],
+['Terus Belajar','持续学习','Setiap live dan setiap video membuat kita makin hebat dari hari ke hari.','每一场直播、每一条视频，都让我们一天比一天更好。'],
+['Saling Mendukung','互相支持','Kita satu tim — kalau ada kesulitan, kita hadapi bersama.','我们是一个团队，遇到困难，我们一起面对。']];
+const lans=document.getElementById('lans'),ltxt=document.getElementById('ltxt'),lanN=document.getElementById('lanNext');
+lans.innerHTML=lw.map((l,i)=>'<button class="lan" aria-label="Lentera '+(i+1)+'"><i></i><em>'+l[0]+'<br>'+l[1]+'</em></button>').join('');
+ltxt.innerHTML=lw.map(l=>'<div><b>'+l[0]+' · '+l[1]+'</b><p>'+l[2]+'</p><p class="cn">'+l[3]+'</p></div>').join('');
+let lit=0;const lb=[...lans.children],lt=[...ltxt.children];
+lans.addEventListener('click',e=>{const b=e.target.closest('.lan');if(!b)return;const i=lb.indexOf(b);if(!b.classList.contains('lit')){b.classList.add('lit');lit++;const r=b.getBoundingClientRect();glitter(r.left+r.width/2,r.top+30,40);if(lit===lw.length)lanN.disabled=false}lt.forEach((t,k)=>t.classList.toggle('on',k===i))});
+
+/* ---------- slide to unlock ---------- */
+const sl=document.getElementById('slide'),si=document.getElementById('slideIn'),msg2=document.getElementById('msg2'),slN=document.getElementById('slideNext');
+function slv(){const v=+si.value;sl.style.setProperty('--v',v+'%');sl.style.setProperty('--k',v/100);if(v>=97){sl.classList.add('done');msg2.classList.add('show');slN.disabled=false;const r=sl.getBoundingClientRect();glitter(r.left+r.width/2,r.top+28,100)}}
+si.addEventListener('input',slv);
+si.addEventListener('change',()=>{if(+si.value<97){si.value=0;slv()}});
+
+/* ---------- countdown ---------- */
+const target=new Date(2027,0,1,0,0,0),big=document.getElementById('big'),bigN=document.getElementById('bigN'),bigS=document.getElementById('bigS');
+const U=[...document.querySelectorAll('[data-u]')],CDL=[...document.querySelectorAll('[data-cdl]')],pad=n=>String(n).padStart(2,'0');
+let arrived=false,lastS=-1;
+function tickCd(){const ms=target-new Date();
+if(ms<=0){if(!arrived){arrived=true;CDL.forEach(e=>e.textContent='Tahun 2027 telah tiba! · 2027 已经来啦！');U.forEach(e=>e.textContent=e.dataset.u==='d'?'0':'00');if(lastS>=0){big.classList.add('on');bigN.textContent='2027';bigS.textContent='Selamat Tahun Baru · 新年快乐';show(24);setTimeout(()=>big.classList.remove('on'),6000)}}return}
+const s=Math.floor(ms/1000),v={d:Math.floor(s/86400),h:pad(Math.floor(s%86400/3600)),m:pad(Math.floor(s%3600/60)),s:pad(s%60)};U.forEach(e=>e.textContent=v[e.dataset.u]);
+if(s<10&&s!==lastS){big.classList.add('on');bigN.textContent=s+1;bigS.textContent='';bigN.style.animation='none';void bigN.offsetWidth;bigN.style.animation=''}
+lastS=s}
+tickCd();setInterval(tickCd,250);
+
+/* ---------- name ---------- */
+const greet=document.getElementById('greet'),greetZh=document.getElementById('greetZh'),fn=document.getElementById('finalName'),toLine=document.getElementById('toLine'),who=document.getElementById('who');
+function setName(n){n=(n||'').trim().slice(0,30);greet.textContent=n?'Halo, '+n+'!':'Halo, Tim!';greetZh.textContent=n?'亲爱的 '+n:'亲爱的大家';fn.textContent=n?'Untuk '+n+' · 致 '+n:'Untuk seluruh tim · 致全体伙伴';toLine.textContent=n?'Untuk '+n+' · 致 '+n:''}
+document.getElementById('fw').addEventListener('click',()=>show(12));
+document.getElementById('fw2').addEventListener('click',()=>show(12));
+let h='';try{h=decodeURIComponent(location.hash.slice(1)).replace(/[-_]/g,' ')}catch(e){}
+if(h){setName(h);who.value=h}
+
+/* ---------- heart of names ---------- */
+const hb=document.getElementById('heartbox'),cnt=document.getElementById('cnt'),hnote=document.getElementById('hnote');
+const hx=t=>16*Math.sin(t)**3,hy=t=>13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+const toP=(x,y,k)=>[50+x*k/16*46,44-(y*k+2.5)/14.5*44];
+{let dpath='';for(let i=0;i<=120;i++){const t=i/120*Math.PI*2,[x,y]=toP(hx(t),hy(t),1);dpath+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}document.getElementById('hpath').setAttribute('d',dpath+'Z')}
+let names=[],myName='',myId=null;
+const ARC=(()=>{const P=[];let L=0,px,py;for(let i=0;i<=600;i++){const t=i/600*Math.PI*2,x=hx(t),y=hy(t);if(i)L+=Math.hypot(x-px,y-py);P.push([t,L]);px=x;py=y}return P.map(([t,l])=>[t,l/L])})();
+const tAt=f=>{for(const [t,l] of ARC)if(l>=f)return t;return Math.PI*2};
+function slots(S){const rings=[[1,.52],[.72,.28],[.45,.14],[.2,.06]],out=[];for(const [k,f] of rings){const n=Math.max(3,Math.round(S*f));for(let i=0;i<n;i++){const t=tAt((i+.5)/n),[x,y]=toP(hx(t),hy(t),k);out.push([x,y])}}return out}
+function renderHeart(){const list=names.slice();if(myName&&!list.some(n=>n.me))list.unshift({name:myName,me:true});
+cnt.textContent=list.length;hb.querySelectorAll('span').forEach(s=>s.remove());
+if(!list.length){hnote.textContent='Belum ada nama. Jadilah yang pertama! · 还没有名字，来做第一个吧！';return}
+const S=Math.max(44,Math.min(170,list.length)),pts=slots(S),fs=S>110?9.5:S>70?11:12.5;
+const frag=document.createDocumentFragment();
+pts.forEach((p,i)=>{const n=list[i%list.length],s=document.createElement('span');s.textContent=n.name;if(n.me)s.className='me';s.style.left=p[0]+'%';s.style.top=(p[1]*100/92)+'%';s.style.fontSize=(n.me?fs+1.5:fs)+'px';s.style.animationDelay=(still?0:Math.min(i*18,1600))+'ms';frag.appendChild(s)});
+hb.appendChild(frag)}
+renderHeart();
+/* ================= 设置区 · PENGATURAN =================
+   1) 员工名单：增删名字，用英文逗号隔开
+   2) SUPABASE（开源数据库）：粘贴 Project URL 和 anon public key（留空 = 不实时汇总） */
+const TEAM=['Tiara','Indah','Frisella','Risti','Vincent','Ayunda','Arya','Alif'];
+const SUPABASE_URL='';
+const SUPABASE_ANON_KEY='';
+/* ======================================================= */
+let liveNames=[];
+try{const m=localStorage.getItem('vw2027_name');if(m&&!myName){myName=m}}catch(e){}
+if(h&&!myName)myName=h;
+function merge(){const seen=new Set(),out=[];for(const n of [...TEAM,...liveNames]){const k=n.trim().toLowerCase();if(!k||seen.has(k))continue;seen.add(k);out.push({name:n.trim().slice(0,30),me:!!myName&&k===myName.toLowerCase()})}names=out;renderHeart()}
+hnote.textContent='Seluruh tim Veewatch dalam satu hati · Veewatch 全体伙伴，心在一起';merge();
+let devId='';try{devId=localStorage.getItem('vw2027_id')||'';if(!devId){devId='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('vw2027_id',devId)}}catch(e){devId='d'+Math.random().toString(36).slice(2,10)}
+const LIVE=!!(SUPABASE_URL&&SUPABASE_ANON_KEY),API=SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/names',HDR={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'};
+let lastSig='';
+async function pull(){try{const r=await fetch(API+'?select=name&order=at.asc&limit=500',{headers:HDR});if(!r.ok)throw 0;const rows=await r.json();liveNames=rows.map(x=>String(x.name||'')).filter(Boolean);const sig=liveNames.join('|');hnote.textContent='Nama tim diperbarui langsung · 大家的名字实时更新中';if(sig!==lastSig){lastSig=sig;merge()}}catch(e){hnote.textContent='Nama tim belum bisa dimuat · 暂时加载不到大家的名字'}}
+async function saveLive(n){if(!LIVE||!n)return;try{const r=await fetch(API+'?on_conflict=id',{method:'POST',headers:{...HDR,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:devId,name:n.slice(0,30),at:new Date().toISOString()})});if(!r.ok)throw 0;pull()}catch(e){hnote.textContent='Namamu belum tersimpan · 名字暂时没能保存'}}
+if(LIVE){pull();setInterval(()=>{if(!document.hidden)pull()},4000);if(myName)saveLive(myName)}
+document.getElementById('nameForm').addEventListener('submit',e=>{e.preventDefault();const n=who.value.trim().slice(0,30);setName(n);if(n){myName=n;try{localStorage.setItem('vw2027_name',n)}catch(e){}merge();saveLive(n)}go(FIN+1)});
+}
+</script>
+</body>
+</html>
